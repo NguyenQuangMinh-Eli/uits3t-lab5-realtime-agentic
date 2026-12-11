@@ -1,0 +1,76 @@
+/* ============================================================================
+ * Homework 3 Code Contract (Slide 32): Responsive WCAG 2.2 AA Chat Workspace
+ * - CSS @container query switching multi-column grid to drawer below 600px
+ * - A11y drawer state driven by aria-expanded="true|false"
+ * - Minimum 44x44px touch targets & >= 4.5:1 text-to-bubble contrast
+ * ============================================================================ */
+
+.chat-workspace-container {
+  container-type: inline-size;
+  container-name: chatWorkspace;
+  width: 100%;
+}
+
+.chat-workspace-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.drawer-toggle {
+  display: none;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.chat-send-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Stacked Drawer layout switches automatically below 600px */
+@container chatWorkspace (max-width: 600px) {
+  .chat-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .drawer-toggle {
+    display: inline-flex;
+  }
+
+  .chat-drawer {
+    display: none;
+  }
+
+  .chat-drawer[aria-expanded="true"] {
+    display: block;
+  }
+}
+
+/* Contrast ratio >= 4.5:1 (actual ~15.4:1) text-to-bubble standard */
+.chat-bubble {
+  background: #161f30;
+  color: #f8fafc;
+  border: 1px solid #2b3a55;
+  border-radius: 0.875rem;
+  padding: 0.75rem 1rem;
+}
+
+.chat-bubble-self {
+  background: #0c4a6e;
+  color: #f8fafc;
+  border: 1px solid #0284c7;
+}
+
+.chat-bubble-agent {
+  background: #1e1b4b;
+  color: #f8fafc;
+  border: 1px solid #6366f1;
+}
+
+.chat-log-scroll {
+  max-height: 55dvh;
+  min-height: 320px;
+  overflow-y: auto;
+}
