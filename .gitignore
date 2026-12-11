@@ -1,0 +1,31 @@
+# Environment secrets — NEVER commit .env files (-20 pts Lab 5 penalty)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor & OS files
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

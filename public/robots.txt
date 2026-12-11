@@ -1,0 +1,27 @@
+# UIT-S3T Lab 5 — AI Crawler & Agent Governance Directives
+# Machine-readable agent metadata is published at /llms.txt
+
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /api/v2/reels
+Disallow: /api/v2/chat/
+Disallow: /api/v2/appeals/
+Disallow: /server/
+Disallow: /.env
+
+# Explicit directives for AI training/scraping bots (public read-only metadata allowed via /llms.txt)
+User-agent: GPTBot
+Allow: /llms.txt
+Disallow: /api/v2/chat/
+Disallow: /api/v2/appeals/
+
+User-agent: ClaudeBot
+Allow: /llms.txt
+Disallow: /api/v2/chat/
+Disallow: /api/v2/appeals/
+
+User-agent: Google-Extended
+Allow: /llms.txt
+Disallow: /api/v2/chat/
+Disallow: /api/v2/appeals/

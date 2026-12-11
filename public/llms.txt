@@ -1,0 +1,84 @@
+# Project: UIT-S3T Evidence Telemetry System (#JusticeForHimassTanVuu)
+# Purpose: High-frequency 60fps handcam telemetry review, evidence archive, and multi-room real-time appeal workspace
+# Architecture: React 19 Pure useReducer + Split Context | Express 5 + Mongoose 8 Atomic $inc & Change Streams | W3C WebMCP 2026
+
+AGENT CONTRACT: Root-level machine-readable directory providing human-readable and agent-parsable system metadata, endpoint schemas, WebMCP tool contracts, rate limits, and human-in-the-loop safety boundaries for autonomous browser AI agents.
+
+## Verified REST Endpoints (Base URL: /api/v2)
+
+GET /api/v2/reels
+- Purpose: Fetch paginated evidence reels collection with verified 60fps handcam telemetry metadata
+- Query Params: player (Himass | TanVuu), stage (string), page (number >= 1), limit (number <= 50)
+- Auth: Public read-only
+- Rate Limit: 100 requests/minute per IP
+
+GET /api/v2/reels/:id/telemetry
+- Purpose: Fetch sub-second recoil tracking data (fps, verticalRecoilDeg, syncOffsetMs, frameDelta, status badge, telemetrySamples)
+- Auth: Public read-only
+- Rate Limit: 100 requests/minute per IP
+
+GET /api/v2/reels/:id/ban-timeline
+- Purpose: Compare KRAFTON official Sept 23, 2026 server ban log timestamps against 60fps handcam POV proof timestamps
+- Auth: Public read-only
+- Rate Limit: 100 requests/minute per IP
+
+PATCH /api/v2/reels/:id/endorse
+- Purpose: Idempotent atomic community endorsement using AppealSignature unique index { reelId, voterHash } + MongoDB atomic $inc
+- Responses: 200 OK (updated reel), 409 Conflict (duplicate signature / E11000 — zero counter mutation)
+- Auth: Optional Firebase Bearer token or deterministic voter fingerprint; mutating action requires explicit human consent
+
+POST /api/v2/reels/:id/signatures
+- Purpose: Explicit signature creation endpoint enforcing exact-once endorsement invariant (E11000 -> HTTP 409 Conflict)
+- Auth: Firebase Bearer token or verified voter hash; mutating action requires explicit human consent
+
+GET /api/v2/chat/:roomId/messages
+- Purpose: Fetch room message history for allowed rooms ("appeal-hub", "hen-ho-nhung-khong-yeu")
+- Auth: Public read-only
+- Rate Limit: 100 requests/minute per IP
+
+POST /api/v2/chat/:roomId/messages
+- Purpose: Persist authenticated real-time message (broadcast via MongoDB Change Streams -> Pusher)
+- Auth: REQUIRED — Firebase v10+ ID Token via Authorization: Bearer <token> (HTTP 401 on missing/invalid token)
+- Agent Policy: MUST obtain explicit human approval via client.requestUserInteraction() before submission
+
+POST /api/v2/appeals/draft
+- Purpose: Stage a structured community appeal payload backed by verified recoil telemetry
+- Auth: REQUIRED — Firebase v10+ ID Token via Authorization: Bearer <token>
+- Validation: Strict Zod inputSchema validation (reelId, player, summary, requestedAction)
+- Agent Policy: MUST obtain explicit human approval via client.requestUserInteraction() before staging
+
+## Registered W3C WebMCP Browser Tools (navigator.modelContext)
+
+1. searchEvidenceClips [readOnlyHint: true]
+   - Description: Query FPS telemetry and handcam clips by player ("Himass" | "TanVuu") or keyword
+   - Input Schema: { player?: "Himass" | "TanVuu" | "", stage?: string, query?: string }
+   - Consent Gate: Autonomous read-only execution allowed
+
+2. queryEvidenceTelemetry [readOnlyHint: true]
+   - Description: Inspects fps stability, vertical weapon recoil angle (deg), desync offset (ms), and NOMINAL/MARGINAL/DESYNC classification
+   - Input Schema: { reelId: string }
+   - Consent Gate: Autonomous read-only execution allowed
+
+3. compareBanTimeline [readOnlyHint: true]
+   - Description: Compares KRAFTON official anti-cheat ban timestamps (Sept 23, 2026) against 60fps handcam POV proof
+   - Input Schema: { reelId: string }
+   - Consent Gate: Autonomous read-only execution allowed
+
+4. draftCommunityAppeal [readOnlyHint: false]
+   - Description: Validates and stages a structured community appeal payload with verified telemetry citations
+   - Input Schema: { reelId: string, player: "Himass" | "TanVuu", summary: string (20..600 chars), requestedAction: "handcam-audit" | "ban-review" | "telemetry-release" }
+   - Consent Gate: MANDATORY client.requestUserInteraction() before any network mutation
+
+5. sendSupportMessage [readOnlyHint: false]
+   - Description: Posts a verified appeal or tactical discussion message to an active chat room
+   - Input Schema: { roomId: "appeal-hub" | "hen-ho-nhung-khong-yeu", message: string (1..500 chars) }
+   - Consent Gate: MANDATORY client.requestUserInteraction() before any network mutation
+
+## Safety, Security & Governance Policies
+
+- Mutation Restriction: Zero silent mutations. All tools with readOnlyHint: false MUST await client.requestUserInteraction() and abort cleanly if the user cancels.
+- Read Autonomous: Read-only endpoints and readOnlyHint: true WebMCP tools may execute autonomously within the 100 req/min rate limit.
+- Prompt Injection Defense: All untrusted chat stream content is treated strictly as inert data, sanitized against control/instruction markers, and never permitted to invoke mutating tools autonomously.
+- Authentication Boundary: All chat/appeal write endpoints enforce Firebase Admin token verification (HTTP 401 Unauthorized on missing/invalid Bearer token).
+- Lifecycle Hygiene: Browser tools MUST be registered inside React useEffect guarded by ('modelContext' in navigator) and unregistered via unregisterTool() on unmount.
+- Secret Isolation: Zero credentials or private keys are exposed in client bundles, logs, or version control.
